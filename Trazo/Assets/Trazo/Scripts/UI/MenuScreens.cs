@@ -13,6 +13,7 @@ namespace Trazo.UI
         public event Action PlayClicked;
         public event Action HowToClicked;
         public event Action<Language> LanguageChosen;
+        public event Action TrailerClicked;
 
         public HomeScreen(MazeData illustration)
         {
@@ -24,7 +25,13 @@ namespace Trazo.UI
             art.WithClass("home__maze");
             art.SetStaticTrace(Ui.IllustrationTrace(illustration, 5));
             art.SetPencil(illustration.StartPosition, 90f, true);
-            Add(art);
+
+            // Donde hay tráiler que enseñar (la versión web), el laberinto lo ofrece al
+            // pasar el ratón por encima.
+            if (TrailerPlayer.Available)
+                Add(new TrailerTeaser(art, () => TrailerClicked?.Invoke()));
+            else
+                Add(art);
 
             Add(new LogoView(80f).WithClass("home__logo"));
             Add(Ui.Text(Loc.T("home.tagline"), "home__tagline"));
@@ -59,6 +66,120 @@ namespace Trazo.UI
             }
 
             Add(languages);
+        }
+    }
+
+    /// <summary>
+    /// El laberinto de la portada con un botón de reproducir encima. El botón solo aparece
+    /// mientras el ratón está sobre el laberinto; con el dedo, que no tiene «encima», el primer
+    /// toque lo enseña unos segundos y el segundo lo pulsa.
+    /// </summary>
+    public sealed class TrailerTeaser : VisualElement
+    {
+        const long TouchVisibleMs = 3500;
+        const float PulseSeconds = 1.5f;
+
+        readonly VisualElement _art;
+        readonly Button _button;
+        readonly VisualElement _ring;
+        readonly IVisualElementScheduledItem _pulse;
+        IVisualElementScheduledItem _autoHide;
+        float _pulseStart;
+        bool _shown;
+
+        public TrailerTeaser(VisualElement art, Action onPlay)
+        {
+            this.WithClass("home__maze trailer-teaser");
+
+            _art = art;
+            art.RemoveFromClassList("home__maze");
+            art.AddToClassList("trailer-teaser__art");
+            art.pickingMode = PickingMode.Ignore;
+            Add(art);
+
+            var center = Ui.Passive("trailer-teaser__center fill");
+            Add(center);
+
+            _ring = Ui.Passive("trailer-play__ring").In(center);
+
+            // Sin el clic de menú: lo que suena a continuación es el vídeo.
+            _button = new Button(() =>
+            {
+                Hide();
+                onPlay?.Invoke();
+            })
+            { focusable = false, pickingMode = PickingMode.Ignore };
+            _button.WithClass("trailer-play");
+            _button.Add(new GlyphIcon(Glyph.Play));
+            center.Add(_button);
+
+            _pulse = schedule.Execute(UpdatePulse).Every(16);
+            _pulse.Pause();
+
+            RegisterCallback<PointerEnterEvent>(evt =>
+            {
+                if (IsMouse(evt.pointerType))
+                    Show();
+            });
+            // También al moverse: tras cerrar el vídeo el ratón puede seguir encima sin que
+            // llegue un «entrar» nuevo.
+            RegisterCallback<PointerMoveEvent>(evt =>
+            {
+                if (IsMouse(evt.pointerType))
+                    Show();
+            });
+            RegisterCallback<PointerLeaveEvent>(evt =>
+            {
+                if (IsMouse(evt.pointerType))
+                    Hide();
+            });
+            RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (IsMouse(evt.pointerType))
+                    return;
+                Show();
+                _autoHide?.Pause();
+                _autoHide = schedule.Execute(Hide).StartingIn(TouchVisibleMs);
+            });
+            // Al salir de la portada no debe quedarse a la vista para la vuelta.
+            RegisterCallback<DetachFromPanelEvent>(_ => Hide());
+        }
+
+        static bool IsMouse(string pointerType)
+        {
+            return pointerType == UnityEngine.UIElements.PointerType.mouse;
+        }
+
+        void Show()
+        {
+            if (_shown)
+                return;
+            _shown = true;
+            _button.pickingMode = PickingMode.Position;
+            EnableInClassList("trailer-teaser--on", true);
+            _pulseStart = Time.realtimeSinceStartup;
+            _pulse.Resume();
+        }
+
+        void Hide()
+        {
+            if (!_shown)
+                return;
+            _shown = false;
+            _autoHide?.Pause();
+            _button.pickingMode = PickingMode.Ignore;
+            EnableInClassList("trailer-teaser--on", false);
+            _pulse.Pause();
+            _ring.style.opacity = 0f;
+        }
+
+        /// <summary>Un aro que sale del botón y se desvanece, una y otra vez.</summary>
+        void UpdatePulse()
+        {
+            float t = Mathf.Repeat((Time.realtimeSinceStartup - _pulseStart) / PulseSeconds, 1f);
+            float s = Mathf.Lerp(1f, 1.75f, Ui.OutCubic(t));
+            _ring.style.scale = new Scale(new Vector3(s, s, 1f));
+            _ring.style.opacity = 0.55f * (1f - t);
         }
     }
 

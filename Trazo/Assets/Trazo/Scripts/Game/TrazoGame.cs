@@ -3,6 +3,7 @@ using Trazo.Core;
 using Trazo.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Scripting;
 using UnityEngine.UIElements;
 
 namespace Trazo.Game
@@ -54,6 +55,7 @@ namespace Trazo.Game
         readonly TurnGate _turnGate = new TurnGate();
         bool _pencilShown = true;
         bool _confirmingHome;
+        bool _trailerOpen;
 
         public GameState State { get; private set; } = GameState.Home;
         public GameSession Session { get; } = new GameSession();
@@ -104,6 +106,7 @@ namespace Trazo.Game
             _ui.Home.PlayClicked += OpenDifficulty;
             _ui.Home.HowToClicked += OpenHowTo;
             _ui.Home.LanguageChosen += ChangeLanguage;
+            _ui.Home.TrailerClicked += OpenTrailer;
             _ui.Difficulty.BackClicked += GoHome;
             _ui.Difficulty.StartClicked += StartGame;
             _ui.HowTo.BackClicked += GoHome;
@@ -190,6 +193,31 @@ namespace Trazo.Game
 
             _confirmingHome = false;
             _ui.Play.HideHomeConfirm();
+        }
+
+        /// <summary>
+        /// Enseña el tráiler desde la portada. La música del juego se detiene mientras suena
+        /// el vídeo y sigue por donde iba cuando la página avisa de que se cerró.
+        /// </summary>
+        public void OpenTrailer()
+        {
+            if (State != GameState.Home || _trailerOpen)
+                return;
+
+            string language = Loc.Current == Language.Spanish ? "es" : "en";
+            if (!TrailerPlayer.Open(language, gameObject.name, nameof(OnTrailerClosed)))
+                return;
+
+            _trailerOpen = true;
+            AudioListener.pause = true;
+        }
+
+        /// <summary>Lo llama la página web (SendMessage) al cerrarse el vídeo.</summary>
+        [Preserve]
+        public void OnTrailerClosed()
+        {
+            _trailerOpen = false;
+            AudioListener.pause = false;
         }
 
         public void OpenHowTo()
@@ -540,6 +568,10 @@ namespace Trazo.Game
 
         void HandleKeyboard()
         {
+            // Con el vídeo delante, las teclas son suyas (Escape lo cierra).
+            if (_trailerOpen)
+                return;
+
             var keyboard = Keyboard.current;
             if (keyboard == null)
                 return;

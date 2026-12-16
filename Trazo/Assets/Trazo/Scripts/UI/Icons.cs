@@ -13,6 +13,7 @@ namespace Trazo.UI
         Music,
         Sound,
         Pencil,
+        Play,
     }
 
     /// <summary>Iconos de línea dibujados a mano alzada. El color sale de la propiedad USS "color".</summary>
@@ -125,6 +126,19 @@ namespace Trazo.UI
                     p.Stroke();
                     p.BeginPath();
                     p.Arc(P(0.50f, 0.50f), w * 0.36f, Angle.Degrees(-50f), Angle.Degrees(50f));
+                    p.Stroke();
+                    break;
+
+                case Glyph.Play:
+                    // Triángulo macizo con las esquinas redondeadas por el propio trazo. Va un
+                    // poco a la derecha del centro: así se ve centrado dentro de un círculo.
+                    p.lineWidth = Mathf.Max(2f, w * 0.12f);
+                    p.BeginPath();
+                    p.MoveTo(P(0.36f, 0.24f));
+                    p.LineTo(P(0.78f, 0.50f));
+                    p.LineTo(P(0.36f, 0.76f));
+                    p.ClosePath();
+                    p.Fill();
                     p.Stroke();
                     break;
 

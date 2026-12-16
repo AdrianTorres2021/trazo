@@ -61,6 +61,14 @@ El mismo juego se compila para navegador (WebGL) y se publica como sitio estáti
 
 En un ordenador se gira con las flechas ← → o con A / D y Escape pausa; en un teléfono, con las flechas de la pantalla, igual que en Android. Récords y preferencias se guardan en el navegador.
 
+**Tráiler en la portada.** Al pasar el ratón por el laberinto de la pantalla de inicio aparece un botón de reproducir (en una pantalla táctil, al tocar el laberinto); al pulsarlo, la página muestra el tráiler por encima del juego, en el idioma del juego y en el formato que mejor cabe: apaisado en una ventana ancha, vertical en un teléfono. Los cuatro vídeos están en `Assets/WebGLTemplates/Trazo/Trailer/`, a 720p. Si se vuelve a renderizar el tráiler (ver [trailer/README.md](trailer/README.md)), hay que regenerarlos desde `trailer/out/`:
+
+```bash
+for v in horizontal:1280:720 vertical:720:1280; do IFS=: read f w h <<< "$v"; for l in es en; do ffmpeg -y -i trailer/out/trazo-trailer-$f-$l.mp4 -vf "scale=$w:$h:flags=lanczos" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -g 120 -c:a aac -b:a 128k -movflags +faststart Trazo/Assets/WebGLTemplates/Trazo/Trailer/trazo-trailer-$f-$l.mp4; done; done
+```
+
+El botón es `TrailerTeaser` (en `MenuScreens.cs`) y el puente con la página, `TrailerPlayer.cs` y `Plugins/WebGL/TrazoTrailer.jslib`. En Android no hay botón: el vídeo no viaja dentro de la app.
+
 La página que aloja el juego es `Assets/WebGLTemplates/Trazo/index.html`: muestra el juego en una hoja vertical centrada, con una barra de carga y, si hay sitio, la ayuda de teclado al lado. Los ajustes de la compilación están en `TrazoBuild.ApplyWebSettings`: compresión Brotli con el descompresor incluido, para que cargue en cualquier alojamiento sin configurar cabeceras, y nombres de archivo con hash, que `vercel.json` aprovecha para que el navegador los guarde en caché.
 
 ## Dónde está cada cosa

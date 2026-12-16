@@ -165,6 +165,77 @@
       @media (pointer: fine) and (min-aspect-ratio: 5/4) and (min-width: 900px) {
         #keys { display: block; }
       }
+
+      /* Tráiler: se abre desde la portada del juego y lo tapa todo hasta que se cierra. */
+      #trailer {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(35, 31, 28, 0.8);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      #trailer[hidden] { display: none; }
+
+      #trailer.open { opacity: 1; }
+
+      #trailer-frame {
+        position: relative;
+        transform: scale(0.94);
+        transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+      }
+
+      #trailer.open #trailer-frame { transform: none; }
+
+      /* El vídeo ocupa lo que quepa, dejando sitio arriba para el botón de cerrar. */
+      #trailer-video {
+        display: block;
+        width: min(92vw, calc((100dvh - 124px) * 16 / 9));
+        aspect-ratio: 16 / 9;
+        border-radius: 14px;
+        background: var(--paper);
+        box-shadow: 0 0 0 2px var(--ink), 0 22px 70px rgba(0, 0, 0, 0.45);
+      }
+
+      #trailer.tall #trailer-video {
+        width: min(92vw, calc((100dvh - 124px) * 9 / 16));
+        aspect-ratio: 9 / 16;
+      }
+
+      #trailer-close {
+        position: absolute;
+        top: -54px;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--paper);
+        color: var(--ink);
+        cursor: pointer;
+        transition: background-color 0.12s ease, transform 0.12s ease;
+      }
+
+      #trailer-close:hover { background: #FCE6CC; }
+
+      #trailer-close:active { transform: scale(0.94); }
+
+      #trailer-close:focus-visible {
+        outline: 3px solid var(--orange);
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #trailer, #trailer-frame, #trailer-close { transition: none; }
+      }
     </style>
   </head>
   <body>
@@ -184,6 +255,14 @@
         <div><kbd>Esc</kbd><span id="keys-pause">Pausa</span></div>
       </aside>
     </main>
+    <div id="trailer" role="dialog" aria-modal="true" aria-label="Tráiler de TRAZO" hidden>
+      <div id="trailer-frame">
+        <button id="trailer-close" type="button" aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg>
+        </button>
+        <video id="trailer-video" controls playsinline preload="none"></video>
+      </div>
+    </div>
     <script>
       // La página sigue el idioma del navegador con la misma regla que el juego:
       // español (y catalán y euskera) en español; el resto, en inglés.
@@ -195,6 +274,8 @@
         document.querySelector("#keys-turn").textContent = "Turn";
         document.querySelector("#keys-turn-2").textContent = "Turn";
         document.querySelector("#keys-pause").textContent = "Pause";
+        document.querySelector("#trailer").setAttribute("aria-label", "TRAZO" + " trailer");
+        document.querySelector("#trailer-close").setAttribute("aria-label", "Close");
       }
 
       var canvas = document.querySelector("#unity-canvas");
@@ -212,12 +293,98 @@
         }
       }
 
+      // ---- Tráiler -----------------------------------------------------------------
+      // El juego lo pide desde su portada (TrailerPlayer.cs, a través de TrazoTrailer.jslib).
+      // Hay cuatro vídeos en Trailer/: apaisado o vertical, en español o en inglés.
+      var unity = null;
+      var trailer = document.querySelector("#trailer");
+      var trailerVideo = document.querySelector("#trailer-video");
+      var trailerClose = document.querySelector("#trailer-close");
+      var trailerOpen = false;
+      var trailerDone = null;
+      var trailerHide = 0;
+
+      // language: "es" o "en", el idioma en que está el juego. Al cerrarse el vídeo se
+      // llama al método `method` del objeto `receiver` del juego. Devuelve si se abrió.
+      window.trazoOpenTrailer = function (language, receiver, method) {
+        if (trailerOpen) {
+          return false;
+        }
+        // En una ventana ancha, el montaje apaisado; en un teléfono de pie, el vertical.
+        var wide = window.innerWidth >= window.innerHeight * 1.2;
+        var source = "Trailer/trazo-trailer-" + (wide ? "horizontal" : "vertical") + "-" + (language === "es" ? "es" : "en") + ".mp4";
+        if (trailerVideo.getAttribute("src") !== source) {
+          trailerVideo.setAttribute("src", source);
+        }
+        trailer.classList.toggle("tall", !wide);
+
+        trailerOpen = true;
+        trailerDone = function () {
+          if (unity) {
+            unity.SendMessage(receiver, method);
+          }
+        };
+        clearTimeout(trailerHide);
+        trailer.hidden = false;
+        // Leer el ancho obliga a pintar el estado inicial, para que la entrada se anime.
+        void trailer.offsetWidth;
+        trailer.classList.add("open");
+
+        try { trailerVideo.currentTime = 0; } catch (error) { /* aún sin cargar: ya empieza en 0 */ }
+        var started = trailerVideo.play();
+        if (started && started.catch) {
+          // Si el navegador exige un toque sobre el vídeo, quedan sus controles a la vista.
+          started.catch(function () {});
+        }
+        trailerClose.focus();
+        return true;
+      };
+
+      function closeTrailer() {
+        if (!trailerOpen) {
+          return;
+        }
+        trailerOpen = false;
+        trailerVideo.pause();
+        trailer.classList.remove("open");
+        trailerHide = setTimeout(function () { trailer.hidden = true; }, 220);
+        var done = trailerDone;
+        trailerDone = null;
+        if (done) {
+          done();
+        }
+        canvas.focus();
+      }
+
+      trailerClose.addEventListener("click", closeTrailer);
+      trailerVideo.addEventListener("ended", closeTrailer);
+      trailerVideo.addEventListener("error", function () {
+        if (trailerOpen) {
+          closeTrailer();
+          showNotice(spanish ? "No se pudo cargar el vídeo." : "The video could not load.");
+        }
+      });
+      // Un clic fuera del vídeo también lo cierra.
+      trailer.addEventListener("click", function (event) {
+        if (event.target === trailer) {
+          closeTrailer();
+        }
+      });
+      // Escape cierra el vídeo, y no llega al juego.
+      window.addEventListener("keydown", function (event) {
+        if (trailerOpen && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          closeTrailer();
+        }
+      }, true);
+
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/f09509911c042da8980dab03e3ccd43d.data.unityweb",
-        frameworkUrl: buildUrl + "/a8487f94eadde7162ca9b336d6546fc2.framework.js.unityweb",
-        codeUrl: buildUrl + "/907f4d48d2a23be955bde2445992c1e4.wasm.unityweb",
+        dataUrl: buildUrl + "/8b9396a28824c1af9603c36806e0aade.data.unityweb",
+        frameworkUrl: buildUrl + "/9b4f3e13c10d768034cd459034d49f8c.framework.js.unityweb",
+        codeUrl: buildUrl + "/4f5965fcc34ddd0bd5041c4a0885d918.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Trazo",
         productName: "TRAZO",
@@ -230,11 +397,12 @@
       };
 
       var loader = document.createElement("script");
-      loader.src = buildUrl + "/2c7f7b2b1f3eba00a5418f85652e42f5.loader.js";
+      loader.src = buildUrl + "/f22373bb2b3e456efa97669f6f47d581.loader.js";
       loader.onload = function () {
         createUnityInstance(canvas, config, function (progress) {
           barFill.style.width = Math.round(progress * 100) + "%";
-        }).then(function () {
+        }).then(function (instance) {
+          unity = instance;
           loading.classList.add("done");
         }).catch(function (message) {
           showNotice(message, "error");
