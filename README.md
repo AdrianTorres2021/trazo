@@ -2,6 +2,8 @@
 
 Juego casual de laberintos para Android (y con versión web), en vertical: la punta de un lápiz avanza sola y deja un trazo; dos botones la hacen girar 90°. Chocar con una pared o con el propio trazo cuesta un corazón. Prototipo de la versión 0.1 descrita en [docs/PRD_TRAZO_v0_1.md](docs/PRD_TRAZO_v0_1.md).
 
+**Jugar en el navegador:** <https://trazo-game.vercel.app>
+
 - **Motor:** Unity 6000.6.8f1, plantilla Universal 2D (URP).
 - **Interfaz:** UI Toolkit. Todo lo dibujado a mano (laberinto, trazo, lápiz, corazones, flechas, chispas) es vectorial, sin imágenes.
 - **Proyecto de Unity:** carpeta [Trazo/](Trazo/). Las referencias visuales están en `Trazo/Referencias/`.
@@ -55,7 +57,7 @@ El mismo juego se compila para navegador (WebGL) y se publica como sitio estáti
   ```
 
   y abrir `http://localhost:8377`.
-- **Publicar:** `web/` va en git. El proyecto de Vercel está conectado a este repositorio con `web` como directorio raíz y sin paso de compilación, así que cada push a `main` con una compilación nueva la publica.
+- **Publicar:** `web/` va en git. El proyecto de Vercel (`trazo-game`, <https://trazo-game.vercel.app>) está conectado a este repositorio con `web` como directorio raíz y sin paso de compilación, así que cada push a `main` con una compilación nueva la publica.
 
 En un ordenador se gira con las flechas ← → o con A / D y Escape pausa; en un teléfono, con las flechas de la pantalla, igual que en Android. Récords y preferencias se guardan en el navegador.
 
