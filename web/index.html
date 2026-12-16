@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>TRAZO · Laberintos a lápiz</title>
+    <meta name="description" content="TRAZO: encuentra la salida sin cruzar tu trazo. Un juego de laberintos a lápiz. / Find the exit without crossing your line.">
+    <meta property="og:title" content="TRAZO · Laberintos a lápiz">
+    <meta property="og:description" content="Encuentra la salida sin cruzar tu trazo.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#FBF3E4">
+    <link rel="icon" type="image/png" href="TemplateData/icon.png">
+    <link rel="apple-touch-icon" href="TemplateData/icon.png">
+    <style>
+      /* Colores del juego: papel, tinta, grafito y naranja (los de Palette.cs). */
+      :root {
+        --paper: #FBF3E4;
+        --desk: #EFE2CA;
+        --ink: #231F1C;
+        --graphite: #6E6862;
+        --orange: #DD6B2C;
+        --line: rgba(194, 161, 117, 0.45);
+        /* Hoja vertical: como un teléfono de 9:16, tan alta como la ventana. */
+        --sheet-width: min(100vw, calc(100dvh * 9 / 16));
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: var(--desk);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      #stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        justify-content: center;
+      }
+
+      #sheet {
+        position: relative;
+        width: var(--sheet-width);
+        height: 100dvh;
+        background: var(--paper);
+        box-shadow: 0 0 0 1px var(--line), 0 18px 60px rgba(35, 31, 28, 0.16);
+      }
+
+      #unity-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--paper);
+        outline: none;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      #loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        background: var(--paper);
+        transition: opacity 0.25s ease;
+      }
+
+      #loading.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #loading img {
+        width: 96px;
+        height: 96px;
+        border-radius: 22px;
+      }
+
+      #bar {
+        width: min(220px, 60%);
+        height: 8px;
+        border-radius: 4px;
+        background: var(--line);
+        overflow: hidden;
+      }
+
+      #bar-fill {
+        width: 0;
+        height: 100%;
+        border-radius: 4px;
+        background: var(--orange);
+        transition: width 0.15s linear;
+      }
+
+      #loading p {
+        margin: 0;
+        font-size: 15px;
+        color: var(--graphite);
+      }
+
+      #notice {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: var(--paper);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      #notice:empty { display: none; }
+
+      /* Ayuda de teclado: solo con ratón y con sitio de sobra a la derecha de la hoja. */
+      #keys {
+        display: none;
+        position: absolute;
+        top: 50%;
+        left: calc(50% + var(--sheet-width) / 2 + 36px);
+        transform: translateY(-50%);
+        margin: 0;
+        font-size: 15px;
+        line-height: 1;
+        color: var(--graphite);
+      }
+
+      #keys div {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 14px 0;
+        white-space: nowrap;
+      }
+
+      #keys span { margin-left: 8px; }
+
+      kbd {
+        display: inline-block;
+        min-width: 30px;
+        padding: 7px 8px;
+        border: 1.5px solid var(--graphite);
+        border-bottom-width: 3px;
+        border-radius: 7px;
+        background: var(--paper);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      @media (pointer: fine) and (min-aspect-ratio: 5/4) and (min-width: 900px) {
+        #keys { display: block; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="stage">
+      <div id="sheet">
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+        <div id="loading">
+          <img src="TemplateData/icon.png" alt="">
+          <div id="bar"><div id="bar-fill"></div></div>
+          <p id="loading-text">Cargando…</p>
+        </div>
+        <div id="notice" role="alert"></div>
+      </div>
+      <aside id="keys">
+        <div><kbd>←</kbd><kbd>→</kbd><span id="keys-turn">Girar</span></div>
+        <div><kbd>A</kbd><kbd>D</kbd><span id="keys-turn-2">Girar</span></div>
+        <div><kbd>Esc</kbd><span id="keys-pause">Pausa</span></div>
+      </aside>
+    </main>
+    <script>
+      // La página sigue el idioma del navegador con la misma regla que el juego:
+      // español (y catalán y euskera) en español; el resto, en inglés.
+      var spanish = /^(es|ca|eu)\b/i.test(navigator.language || "es");
+      if (!spanish) {
+        document.documentElement.lang = "en";
+        document.title = "TRAZO" + " · Pencil mazes";
+        document.querySelector("#loading-text").textContent = "Loading…";
+        document.querySelector("#keys-turn").textContent = "Turn";
+        document.querySelector("#keys-turn-2").textContent = "Turn";
+        document.querySelector("#keys-pause").textContent = "Pause";
+      }
+
+      var canvas = document.querySelector("#unity-canvas");
+      var loading = document.querySelector("#loading");
+      var barFill = document.querySelector("#bar-fill");
+      var notice = document.querySelector("#notice");
+
+      function showNotice(message, type) {
+        var line = document.createElement("div");
+        line.textContent = String(message).replace(/<[^>]*>/g, " ");
+        notice.appendChild(line);
+        // Los avisos se van solos; los errores se quedan a la vista.
+        if (type !== "error") {
+          setTimeout(function () { line.remove(); }, 6000);
+        }
+      }
+
+      var buildUrl = "Build";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/f09509911c042da8980dab03e3ccd43d.data.unityweb",
+        frameworkUrl: buildUrl + "/a8487f94eadde7162ca9b336d6546fc2.framework.js.unityweb",
+        codeUrl: buildUrl + "/907f4d48d2a23be955bde2445992c1e4.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Trazo",
+        productName: "TRAZO",
+        productVersion: "1.0",
+        showBanner: showNotice,
+        // Récords y preferencias se guardan solos en el navegador.
+        autoSyncPersistentDataPath: true,
+        // Las pantallas de teléfono de 3x no aportan nitidez visible y sí cuestan fluidez.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      };
+
+      var loader = document.createElement("script");
+      loader.src = buildUrl + "/2c7f7b2b1f3eba00a5418f85652e42f5.loader.js";
+      loader.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          barFill.style.width = Math.round(progress * 100) + "%";
+        }).then(function () {
+          loading.classList.add("done");
+        }).catch(function (message) {
+          showNotice(message, "error");
+        });
+      };
+      loader.onerror = function () {
+        showNotice(spanish ? "No se pudo cargar el juego. Recarga la página." : "The game could not load. Reload the page.", "error");
+      };
+      document.body.appendChild(loader);
+    </script>
+  </body>
+</html>

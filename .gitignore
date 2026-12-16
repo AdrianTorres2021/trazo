@@ -1,0 +1,59 @@
+# Proyecto Unity (carpeta Trazo/)
+/Trazo/[Ll]ibrary/
+/Trazo/[Tt]emp/
+/Trazo/[Oo]bj/
+/Trazo/[Bb]uild/
+/Trazo/[Bb]uilds/
+/Trazo/[Ll]ogs/
+/Trazo/[Uu]ser[Ss]ettings/
+/Trazo/[Mm]emoryCaptures/
+/Trazo/[Rr]ecordings/
+/Trazo/.utmp/
+
+# Archivos generados por el editor de código
+/Trazo/.vs/
+/Trazo/.idea/
+/Trazo/.gradle/
+/Trazo/*.csproj
+/Trazo/*.sln
+/Trazo/*.slnx
+/Trazo/*.suo
+/Trazo/*.user
+/Trazo/*.userprefs
+/Trazo/*.pidb
+/Trazo/*.booproj
+/Trazo/*.svd
+/Trazo/*.pdb
+/Trazo/*.mdb
+/Trazo/*.opendb
+/Trazo/*.VC.db
+
+# Compilaciones y volcados
+*.apk
+*.aab
+*.unitypackage
+crashlytics-build.properties
+/test-results.xml
+/Trazo/sysinfo.txt
+/Trazo/*.stackdump
+
+# Clave de firma de Google Play: nunca va al repositorio
+/firma/
+*.keystore
+*.jks
+
+# Entorno local
+.claude/settings.local.json
+/state/
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# Hojas de revisión temporales
+/Trazo/Screenshots/_*.png
+
+# Tráiler: dependencias, fotogramas grabados y vídeos renderizados
+/trailer/node_modules/
+/trailer/capture*/
+/trailer/out/
+/trailer/public/clips/

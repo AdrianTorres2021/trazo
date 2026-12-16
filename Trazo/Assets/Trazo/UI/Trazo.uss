@@ -1,0 +1,681 @@
+/* TRAZO · estilos de toda la interfaz.
+   El panel mide 400 unidades de ancho como mínimo (ver TrazoPanelSettings).
+   La paleta coincide con Trazo.UI.Palette. */
+
+:root {
+    --paper: #FBF3E4;
+    --paper-light: #FFF9EE;
+    --ink: #231F1C;
+    --graphite: #6E6862;
+    --orange: #DD6B2C;
+    --orange-dark: #B9531B;
+    --orange-soft: #FCE6CC;
+}
+
+/* ------------------------------------------------------------------ base */
+
+/* Sin el tema por defecto de Unity, la raíz del UIDocument no crece sola. */
+.unity-ui-document__root {
+    flex-grow: 1;
+}
+
+.trazo-root {
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Regular.ttf");
+    color: var(--ink);
+    font-size: 18px;
+}
+
+.fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.paper {
+    background-color: var(--paper);
+}
+
+.screen {
+    flex-grow: 1;
+    align-self: center;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+    padding: 14px 26px 18px 26px;
+}
+
+.spacer {
+    flex-grow: 1;
+}
+
+.row {
+    flex-direction: row;
+}
+
+.row--center {
+    align-items: center;
+    justify-content: center;
+}
+
+.hidden {
+    visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ texto y adornos */
+
+.title {
+    font-size: 34px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+
+.title-block {
+    align-items: center;
+}
+
+.title-block--top {
+    margin-top: 50px;
+}
+
+.hand {
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Caveat-Regular.ttf");
+    font-size: 24px;
+    -unity-text-align: middle-center;
+}
+
+.hand--small {
+    font-size: 21px;
+    margin-top: 2px;
+}
+
+.hand-note {
+    align-items: center;
+    margin: 6px 0;
+}
+
+.hand-note--tilted {
+    rotate: -4deg;
+}
+
+.swoosh {
+    height: 10px;
+}
+
+.swoosh--title {
+    width: 170px;
+    margin-top: 2px;
+}
+
+.swoosh--note {
+    width: 130px;
+    height: 8px;
+}
+
+.swoosh--modal {
+    width: 130px;
+    height: 8px;
+    margin: 4px 0 10px 0;
+}
+
+.swoosh--countdown {
+    width: 118px;
+    margin-top: 0;
+}
+
+.sparks {
+    width: 18px;
+    height: 26px;
+}
+
+.sparks--title {
+    width: 16px;
+    height: 26px;
+    margin: 0 8px;
+}
+
+.sparks--button {
+    width: 18px;
+    height: 30px;
+    margin: 0 8px;
+}
+
+.sparks--note {
+    width: 13px;
+    height: 20px;
+    margin: 0 7px;
+}
+
+.sparks--corner {
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    margin-bottom: 20px;
+}
+
+.sparks--countdown {
+    width: 26px;
+    height: 40px;
+    margin: 0 12px;
+}
+
+.heart {
+    width: 30px;
+    height: 28px;
+    margin: 0 3px;
+}
+
+.heart--big {
+    width: 40px;
+    height: 37px;
+    margin: 0 5px;
+}
+
+.glyph {
+    width: 100%;
+    height: 100%;
+}
+
+/* ------------------------------------------------------------------ botones */
+
+.btn {
+    align-self: stretch;
+    height: 58px;
+    margin: 6px 0;
+    padding: 0;
+    border-radius: 29px;
+    border-width: 2px;
+    font-size: 25px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-SemiBold.ttf");
+    -unity-text-align: middle-center;
+    transition-duration: 0.08s;
+}
+
+.btn-primary {
+    background-color: var(--orange);
+    border-color: var(--orange-dark);
+    color: #FFF8EC;
+}
+
+.btn-primary:active {
+    background-color: var(--orange-dark);
+    scale: 0.97 0.97;
+}
+
+.btn-secondary {
+    background-color: var(--paper-light);
+    border-color: var(--ink);
+    color: var(--ink);
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Medium.ttf");
+}
+
+.btn-secondary:active {
+    background-color: var(--orange-soft);
+    scale: 0.97 0.97;
+}
+
+.btn-link {
+    height: 36px;
+    margin-bottom: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: var(--ink);
+    font-size: 21px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Medium.ttf");
+}
+
+.btn-link:active {
+    color: var(--orange-dark);
+}
+
+.btn--big {
+    height: 66px;
+    border-radius: 33px;
+    font-size: 30px;
+}
+
+.back-button {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 9px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: var(--ink);
+}
+
+.back-button:active {
+    color: var(--orange-dark);
+}
+
+/* ------------------------------------------------------------------ inicio */
+
+/* Selector de idioma: dos mitades de una misma píldora, en la esquina superior derecha. */
+.language-switch {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    border-radius: 17px;
+    border-width: 2px;
+    border-color: var(--ink);
+    background-color: var(--paper-light);
+    overflow: hidden;
+}
+
+.language {
+    margin: 0;
+    padding: 5px 13px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--graphite);
+    font-size: 15px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Medium.ttf");
+}
+
+.language--active {
+    background-color: var(--orange-soft);
+    color: var(--ink);
+}
+
+.home__maze {
+    width: 216px;
+    height: 216px;
+    margin-top: 54px;
+    margin-bottom: 30px;
+    flex-shrink: 0;
+}
+
+.logo {
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.logo__text {
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-center;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+.home__tagline {
+    margin: 12px 0 16px 0;
+    font-size: 21px;
+    -unity-text-align: middle-center;
+}
+
+.home__play {
+    align-self: stretch;
+}
+
+.home__play > .btn {
+    flex-grow: 1;
+    align-self: auto;
+}
+
+.home__howto {
+    margin: 6px 34px 10px 34px;
+}
+
+/* ------------------------------------------------------------------ dificultad */
+
+.card {
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+    height: 102px;
+    margin: 7px 0;
+    padding: 0 16px;
+    border-radius: 18px;
+    border-width: 2px;
+    border-color: var(--ink);
+    background-color: var(--paper-light);
+}
+
+.card--selected {
+    border-color: var(--orange);
+    border-width: 3px;
+    padding: 0 15px;
+    background-color: var(--orange-soft);
+}
+
+.difficulty-icon {
+    width: 108px;
+    height: 72px;
+}
+
+.card__divider {
+    width: 2px;
+    height: 58px;
+    margin: 0 18px 0 4px;
+    background-color: var(--ink);
+    opacity: 0.5;
+}
+
+.card__text {
+    flex-grow: 1;
+}
+
+.card__name {
+    font-size: 31px;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+}
+
+.card__speed {
+    margin-top: -3px;
+    font-size: 17px;
+    white-space: nowrap;
+}
+
+/* Nivel alcanzado en esa dificultad, a la derecha de la tarjeta. */
+.card__level {
+    align-items: center;
+    min-width: 46px;
+    margin-left: 6px;
+}
+
+.card__level-caption {
+    color: var(--graphite);
+    font-size: 11px;
+    letter-spacing: 2px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-SemiBold.ttf");
+}
+
+.card__level-number {
+    margin-top: -4px;
+    color: var(--orange-dark);
+    font-size: 30px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+}
+
+/* ------------------------------------------------------------------ cómo jugar */
+
+.howto__hearts {
+    margin-top: 12px;
+}
+
+.howto__maze {
+    width: 196px;
+    height: 196px;
+    margin-top: 16px;
+    flex-shrink: 0;
+}
+
+.howto__arrows {
+    align-self: stretch;
+    margin: 14px 30px 10px 30px;
+}
+
+.howto__text {
+    margin: 4px 0;
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+
+/* ------------------------------------------------------------------ flechas de giro */
+
+.turn-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 110px;
+    margin: 0 8px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    border-width: 2px;
+    border-color: var(--ink);
+    background-color: var(--paper-light);
+    transition-duration: 0.06s;
+}
+
+.turn-button > .glyph {
+    width: 52px;
+    height: 52px;
+}
+
+.turn-button__label {
+    margin-top: 2px;
+    font-size: 19px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Medium.ttf");
+}
+
+.turn-button--pressed {
+    border-color: var(--orange);
+    background-color: var(--orange-soft);
+    scale: 0.97 0.97;
+}
+
+.turn-button--demo {
+    height: 78px;
+}
+
+.turn-button--demo > .glyph {
+    width: 36px;
+    height: 36px;
+}
+
+.turn-button--demo > .turn-button__label {
+    margin-top: 0;
+    font-size: 17px;
+}
+
+/* ------------------------------------------------------------------ partida */
+
+.play {
+    padding-top: 8px;
+}
+
+.status {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    align-self: stretch;
+    height: 52px;
+    margin-top: 6px;
+}
+
+.status__hearts {
+    align-items: center;
+}
+
+.status__center {
+    align-items: center;
+}
+
+.status__difficulty {
+    margin-top: 1px;
+    color: var(--graphite);
+    font-size: 12px;
+    letter-spacing: 2px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-SemiBold.ttf");
+}
+
+.status__divider {
+    width: 2px;
+    height: 30px;
+    background-color: var(--ink);
+    opacity: 0.45;
+}
+
+.pill {
+    padding: 2px 18px;
+    border-radius: 18px;
+    border-width: 2px;
+    border-color: var(--ink);
+    background-color: var(--paper-light);
+    font-size: 18px;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+
+.pause-button {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 8px;
+    border-radius: 12px;
+    border-width: 2px;
+    border-color: var(--ink);
+    background-color: var(--paper-light);
+    color: var(--ink);
+}
+
+.pause-button:active {
+    background-color: var(--orange-soft);
+}
+
+.pause-button:disabled {
+    opacity: 0.4;
+}
+
+.map-area {
+    flex-grow: 1;
+    align-self: stretch;
+}
+
+.exit-label {
+    position: absolute;
+    color: var(--orange);
+    font-size: 17px;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: upper-center;
+}
+
+/* La cuenta regresiva ocupa el sitio de las flechas, que mientras tanto se ocultan; el
+   mapa queda entero a la vista, sin atenuar. */
+.controls-zone {
+    align-self: stretch;
+    margin-top: 6px;
+}
+
+.controls {
+    align-self: stretch;
+    margin: 0 -6px;
+}
+
+.controls--disabled {
+    opacity: 0.38;
+}
+
+/* Ocultas, pero ocupando su sitio: al volver no se mueve nada. */
+.controls--countdown {
+    visibility: hidden;
+}
+
+.countdown {
+    align-items: center;
+    justify-content: center;
+}
+
+.countdown__number {
+    margin: -20px 0 -9px 0;
+    font-size: 84px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+
+.countdown__label {
+    font-size: 23px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+}
+
+.play__footer {
+    align-self: stretch;
+    height: 34px;
+    margin-top: 6px;
+}
+
+/* ------------------------------------------------------------------ avisos */
+
+.modal-layer {
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-layer--dim {
+    background-color: rgba(251, 243, 228, 0.66);
+}
+
+.modal-card {
+    width: 304px;
+    padding: 20px 26px 18px 26px;
+    align-items: center;
+    border-radius: 26px;
+    border-width: 2px;
+    border-color: var(--ink);
+    background-color: var(--paper-light);
+}
+
+.modal-title {
+    font-size: 38px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+
+.modal-title--question {
+    font-size: 28px;
+}
+
+.modal-body {
+    margin-top: 2px;
+    font-size: 21px;
+    -unity-text-align: middle-center;
+}
+
+.confirm__answers {
+    align-self: stretch;
+    margin: 0 -5px;
+}
+
+.confirm__answers > .btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    align-self: auto;
+    margin: 6px 5px;
+}
+
+.toggles {
+    align-self: stretch;
+    margin: 8px -4px 0 -4px;
+}
+
+.toggles--second {
+    margin-top: 6px;
+}
+
+.toggle {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-basis: 0;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    margin: 0 4px;
+    border-radius: 22px;
+    border-width: 2px;
+    border-color: var(--ink);
+    background-color: var(--paper-light);
+}
+
+.toggle > .glyph {
+    width: 22px;
+    height: 22px;
+    margin-right: 6px;
+}
+
+.toggle__label {
+    font-size: 18px;
+    -unity-font-definition: url("project://database/Assets/Trazo/Fonts/Fredoka-Medium.ttf");
+}
+
+.toggle--off {
+    border-color: var(--graphite);
+    opacity: 0.55;
+}

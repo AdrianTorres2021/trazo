@@ -1,0 +1,3 @@
+/* Tema del panel de TRAZO. No importa el tema por defecto de Unity: toda la
+   interfaz se define en Trazo.uss. */
+@import url("Trazo.uss");

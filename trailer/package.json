@@ -1,0 +1,23 @@
+{
+  "name": "trazo-trailer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tráiler de TRAZO, montado con Remotion sobre clips grabados del juego real.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:vertical:es": "remotion render src/index.ts TrailerVerticalES out/trazo-trailer-vertical-es.mp4 --codec=h264 --crf=17",
+    "render:horizontal:es": "remotion render src/index.ts TrailerHorizontalES out/trazo-trailer-horizontal-es.mp4 --codec=h264 --crf=17",
+    "render:vertical:en": "remotion render src/index.ts TrailerVerticalEN out/trazo-trailer-vertical-en.mp4 --codec=h264 --crf=17",
+    "render:horizontal:en": "remotion render src/index.ts TrailerHorizontalEN out/trazo-trailer-horizontal-en.mp4 --codec=h264 --crf=17"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.538",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.538"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}
